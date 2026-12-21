@@ -283,6 +283,7 @@
     if($('avatarLabel')){$('avatarLabel').textContent=currentUserInitials();$('avatarLabel').title=currentUserName();}
     if($('currentUserName'))$('currentUserName').textContent=currentUserName();
     if($('currentUserRole'))$('currentUserRole').textContent=state.role;
+    document.body.dataset.role = state.role || '';
     if($('quickAdd')){$('quickAdd').style.display=canCreateReport()?'inline-flex':'none';$('quickAdd').textContent='+ New report';}
   }
   function syncChrome(){

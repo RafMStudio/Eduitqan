@@ -7,16 +7,27 @@
 <meta content="noindex,nofollow" name="robots"/>
 <title>EduItqan | من القياس إلى التحسين المستمر</title>
 <script>if(!new URLSearchParams(location.search).has('login')&&!['file:','about:'].includes(location.protocol)&&!['localhost','127.0.0.1'].includes(location.hostname)){document.documentElement.classList.add('public-home');document.documentElement.lang='ar';document.documentElement.dir='rtl';}</script>
-<link href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%2318171b%22/%3E%3Cpath d=%22M17 48 29 16h7l12 32h-8l-2.4-7H27.2L25 48h-8Zm12.4-14h6L32.3 25l-2.9 9Z%22 fill=%22white%22/%3E%3C/svg%3E" rel="icon"/>
+<meta content="#1F404B" name="theme-color"/>
+<link href="assets/brand/itqan-mark.svg" rel="icon" type="image/svg+xml"/>
 <link href="src/styles.css" rel="stylesheet"/><link href="src/home.css" rel="stylesheet"/></head>
 <body>
 <!-- EDUITQAN_HOME -->
 <section class="auth-screen" id="authScreen">
 <div class="auth-shell">
-<div class="auth-brand"><div class="auth-brand-name"><div class="brand-mark"><span class="eduitqan-monogram" aria-hidden="true">E</span></div><div><strong>EduItqan</strong><span>Academic Quality Management</span></div></div>
-<p class="auth-motto">Academic program quality</p><a href="/" class="btn btn-ghost" style="color:inherit">← الصفحة الرئيسية</a></div>
+<div class="auth-stage">
+<a class="auth-logo" href="/" aria-label="Itqan"><svg viewBox="0 0 2380 640" role="img" aria-label="Itqan"><use href="#itqan-logo" width="2380" height="640"/></svg></a>
+<div class="auth-bento" aria-hidden="true">
+<div class="bento-tile bento-photo photo-slot" data-photo="campus"></div>
+<div class="bento-tile bento-ink"><svg class="bento-mark" viewBox="0 0 860 670"><use class="page-sage" href="#itqan-page-sage" width="860" height="670"/><use class="page-ink" href="#itqan-page-ink" width="860" height="670"/></svg><span class="bento-caption">Course reports</span></div>
+<div class="bento-split">
+<div class="bento-tile bento-sage"><span class="diamonds is-live"><i></i><i></i><i></i><i></i></span><span class="bento-caption">Coordinator approval</span></div>
+<div class="bento-tile bento-stat"><span class="bento-num">S1 · S2</span><span class="bento-caption">PLO attainment</span></div>
+</div>
+</div>
+</div>
 <div class="auth-card">
 <button class="lang-toggle auth-lang" data-lang-toggle="" type="button" aria-label="Switch language">العربية</button>
+<a class="auth-home" href="/">Home</a>
 <div class="auth-card-inner">
 <span class="eyebrow" id="authEyebrow">Secure access</span>
 <h1 id="authTitle">Sign in to EduItqan</h1>
@@ -40,10 +51,7 @@
 </section>
 <div class="app-shell hidden" id="appShell">
 <aside class="sidebar" id="sidebar">
-<div class="brand">
-<div class="brand-mark"><span class="eduitqan-monogram" aria-hidden="true">E</span></div>
-<div><strong>EduItqan</strong><span>Academic Quality Management</span></div>
-</div>
+<div class="brand"><svg class="brand-logo" viewBox="0 0 2380 640" role="img" aria-label="Itqan"><use href="#itqan-logo" width="2380" height="640"/></svg><span class="brand-tag">Academic program quality</span></div>
 <nav id="nav">
 <button class="nav-item active" data-view="dashboard" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="4.5" rx="1.5"/><rect x="13.5" y="11" width="7" height="9.5" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/></svg></span>Overview</button>
 <button class="nav-item" data-view="course-reports" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4M9 12h6M9 15.5h6"/></svg></span>Course Reports <span class="nav-badge" id="navCourseCount">0</span></button>
@@ -73,7 +81,6 @@
 <div class="breadcrumb"><span id="pageKicker">Program workspace</span><strong id="pageTitle">Overview</strong></div>
 <div class="top-actions">
 <button class="lang-toggle" data-lang-toggle="" type="button" aria-label="Switch language">العربية</button>
-
 <span class="role-context" id="roleContext"><span>Workspace</span><b>Loading</b></span>
 <div class="role-switch hidden" id="workspaceProgramWrap"><span>Program</span><select id="workspaceProgramSelect" aria-label="Academic program"></select></div>
 <button class="btn btn-ghost" id="quickAdd" type="button">＋ New</button>
@@ -81,7 +88,7 @@
 <button aria-label="Sign out" class="icon-btn" id="signOutBtn" title="Sign out" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4.5h4.5v15H14M10 8l-4 4 4 4M6 12h9"/></svg></button>
 </div>
 </header>
-<section class="content" id="content"><div class="card"><strong>Loading EduItqan…</strong><p style="color:#71717a;margin-bottom:0">The application is starting in your browser.</p></div></section>
+<section class="content" id="content"><div class="card"><strong>Loading Itqan…</strong><p style="color:#71717a;margin-bottom:0">The application is starting in your browser.</p></div></section>
 </main>
 </div>
 <div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
@@ -99,7 +106,11 @@
 <div class="modal-body" id="modalBody"></div>
 </div>
 <div class="toast" id="toast"></div>
-<div class="entrance-splash hidden" id="entranceSplash" aria-hidden="true"><div class="splash-mark"><span class="eduitqan-monogram" aria-hidden="true">E</span></div><div class="splash-word">EduItqan</div></div>
+<div class="entrance-splash hidden" id="entranceSplash" aria-hidden="true">
+<div class="splash-stage"><svg class="splash-page splash-sage" viewBox="0 0 860 670"><use href="#itqan-page-sage" width="860" height="670"/></svg><svg class="splash-page splash-ink" viewBox="0 0 860 670"><use href="#itqan-page-ink" width="860" height="670"/></svg></div>
+<svg class="splash-word" viewBox="0 0 1460 600"><use href="#itqan-word" width="1460" height="600"/></svg>
+</div>
+<div class="page-sheet" id="pageSheet" aria-hidden="true"><span class="sheet sheet-ink"></span><span class="sheet sheet-sage"></span></div>
 <noscript><div style="position:fixed;inset:0;background:#fff;z-index:99999;padding:40px;font:16px Segoe UI,Arial,sans-serif"><h1>JavaScript is disabled</h1><p>EduItqan needs JavaScript enabled in the browser.</p></div></noscript>
 <script src="src/vendor/jszip.min.js"></script>
 <script src="src/core.js"></script>
@@ -108,5 +119,6 @@
 <script src="src/i18n-ar.js"></script>
 <script src="src/i18n.js"></script>
 <script src="src/visuals.js"></script>
+<script src="src/home.js"></script>
 <script src="src/app.js"></script></body>
 </html>

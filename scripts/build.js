@@ -20,7 +20,7 @@ function buildHtml() {
     '<script src="src/vendor/jszip.min.js"></script>',
     '<script src="vendor/jszip.min.js"></script>'
   );
-  for (const file of ['src/core.js', 'src/seed.js', 'src/backend.js', 'src/i18n-ar.js', 'src/i18n.js', 'src/visuals.js', 'src/app.js']) {
+  for (const file of ['src/core.js', 'src/seed.js', 'src/backend.js', 'src/i18n-ar.js', 'src/i18n.js', 'src/visuals.js', 'src/home.js', 'src/app.js']) {
     html = html.replace(
       `<script src="${file}"></script>`,
       // Function replacement: source code may contain `$'`/`$``, which String.replace would expand.
@@ -45,6 +45,9 @@ const copy = (from, to = from) => {
 };
 
 copy('robots.txt');
+for (const dir of ['brand', 'photos']) {
+  for (const file of fs.readdirSync(path.join(root, 'assets', dir))) copy(`assets/${dir}/${file}`);
+}
 copy('vendor/jszip.min.js');
 copy('templates/Course_Report_Placeholder.docx');
 for (const file of fs.readdirSync(path.join(root, 'assets/fonts'))) copy(`assets/fonts/${file}`);
