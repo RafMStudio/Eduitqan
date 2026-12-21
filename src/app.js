@@ -8,8 +8,7 @@
   const nowDate = () => { const d=new Date(), pad=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
   const clamp = (n,min=0,max=100) => Math.max(min,Math.min(max,Number(n)||0));
   const Core = window.EduItqanCore;
-  const demo = document.documentElement.hasAttribute('data-demo');
-  const Backend = demo ? null : window.EduItqanBackend;
+  const Backend = window.EduItqanBackend;
   if(!Core) throw new Error('EduItqan core failed to load.');
   const {
     TERMS, LETTER_GRADE_LABELS, GRADE_DEFS: gradeDefs,
@@ -123,13 +122,13 @@
   let ploTerm = 'Annual';
 
   function loadState(){
-    if(demo || backendEnabled) return clone(seed);
+    if(backendEnabled) return clone(seed);
     try{const raw=storageGet(STORAGE_KEY); if(raw) return JSON.parse(raw);}catch(e){}
     return clone(seed);
   }
   function saveState(){
     // Production data is persisted explicitly to Supabase. Browser storage is test-only.
-    if(!demo && !backendEnabled) storageSet(STORAGE_KEY,JSON.stringify(state));
+    if(!backendEnabled) storageSet(STORAGE_KEY,JSON.stringify(state));
     syncChrome();
   }
 
@@ -1188,15 +1187,6 @@
     await Backend.signOut();currentUser=null;userDirectory=[];$('appShell')?.classList.add('hidden');$('authScreen')?.classList.remove('hidden');showLoginStep();if($('loginUser'))$('loginUser').value='';
   }
   async function initAuth(){
-    if (demo) {
-      $('signOutBtn').addEventListener('click', () => location.replace('/?login=1'));
-      await onAuthenticated({
-        id:'demo-coordinator', firstName:'Demo', lastName:'Coordinator',
-        email:'coordinator@example.invalid', role:'Coordinator', active:true,
-        department:seed.program.department
-      });
-      return;
-    }
     $('signOutBtn')?.addEventListener('click',signOut);
     $('backToRoles')?.addEventListener('click',()=>{Backend.discardSession?.();setAuthToken('');sessionStorage.removeItem('eduitqan_pending_email');location.assign(location.pathname);});
     $('workspaceProgramSelect')?.addEventListener('change',e=>switchActiveProgram(e.target.value));
