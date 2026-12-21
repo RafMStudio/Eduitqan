@@ -51,8 +51,10 @@
     if (!/[A-Za-z]/.test(trimmed)) return isolateLtrRuns(text);
     const hit = phrases.get(trimmed) ?? loose.get(trimmed.toLowerCase()) ?? matchPattern(trimmed);
     if (hit == null) return isolateLtrRuns(text);
-    const lead = text.slice(0, text.indexOf(trimmed));
-    const tail = text.slice(text.indexOf(trimmed) + trimmed.length);
+    // Preserve spacing around inline elements when replacing a translated text node.
+    const start = text.indexOf(trimmed);
+    const lead = text.slice(0, start);
+    const tail = text.slice(start + trimmed.length);
     return isolateLtrRuns(lead + hit + tail);
   }
   function matchPattern(text) {

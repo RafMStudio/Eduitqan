@@ -336,22 +336,38 @@
     return Math.round((done / Math.max(total, 1)) * 100);
   }
 
+  // Each aligned CLO contributes once, weighted by students who completed its section.
   function calculatePloRollups(reports, plos, year, term = 'Annual') {
     const approved = (reports || []).filter((report) => report.status === 'Approved'
       && (!year || report.academicYear === year)
       && (term === 'Annual' || !term || report.semester === term));
 
-    return (plos || []).map((plo) => {
+    // A combined section can require recomputing every CLO. Reuse it only for
+    // this calculation so edits are visible immediately on the next call.
+    const outcomes = plos || [];
+    if (!outcomes.length) return [];
+    const evidence = approved.map(report => {
+      const section = sectionSnapshot(report, effectiveSectionKey(report));
+      return { report, section, weight: numberOrZero(section.studentsComplete) };
+    });
+
+    // Preserve report and CLO order for the evidence shown in the drill-down.
+    return outcomes.map((plo) => {
       const rows = [];
-      for (const report of approved) {
-        const section = sectionSnapshot(report, effectiveSectionKey(report));
-        const weight = numberOrZero(section.studentsComplete);
+      for (const { report, section, weight } of evidence) {
         if (weight <= 0) continue;
         for (const clo of report.clos || []) {
           if (clo.plo !== plo.code) continue;
-          const actual = section.cloResults[clo.code]?.actual;
-          if (isBlank(actual) || !Number.isFinite(numeric(actual))) continue;
-          rows.push({ report, clo: { ...clo, actual: numeric(actual), comment: section.cloResults[clo.code]?.comment || '' }, actual: numeric(actual), weight });
+          const result = section.cloResults[clo.code];
+          if (isBlank(result?.actual)) continue;
+          const actual = numeric(result.actual);
+          if (!Number.isFinite(actual)) continue;
+          rows.push({
+            report,
+            clo: { ...clo, actual, comment: result.comment || '' },
+            actual,
+            weight
+          });
         }
       }
       const totalWeight = rows.reduce((sum, row) => sum + row.weight, 0);

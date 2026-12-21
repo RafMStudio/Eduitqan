@@ -91,6 +91,7 @@
     return text ? JSON.parse(text) : null;
   }
 
+  // Renew inside the final minute while retaining the original session start time.
   async function refreshSessionIfNeeded() {
     let session = readSession();
     if (!session?.access_token) return null;
@@ -187,6 +188,7 @@
   }
   async function rpc(name, body={}) { return db(`rpc/${name}`, { method: 'POST', body: JSON.stringify(body) }); }
 
+  // The active profile must belong to the identity returned by the authentication service.
   async function profile() {
     const user = await currentAuthUser();
     if (!user?.id) return null;

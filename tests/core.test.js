@@ -305,3 +305,24 @@ test('supervisor all-department totals keep program PLO codes independent and ap
   assert.equal(Core.supervisorScope(snapshot,{...filters,term:'S2'}).reports.length,0);
   assert.equal(Core.supervisorScope(snapshot,{...filters,year:'2025–2026'}).reports.length,0);
 });
+
+test('PLO rollups reflect edits and approval changes on each calculation', () => {
+  const section = {
+    studentsComplete: 12,
+    cloResults: { C1: { actual: 0 }, C2: { actual: 85 } }
+  };
+  const report = {
+    status: 'Approved',
+    sectionMode: 'combined',
+    sectionData: { combined: section },
+    clos: [{ code: 'C1', plo: 'K1' }, { code: 'C2', plo: 'S1' }]
+  };
+  const outcomes = [{ code: 'K1' }, { code: 'S1' }];
+  const scores = () => calculatePloRollups([report], outcomes).map(row => row.actual);
+
+  assert.deepEqual(scores(), [0, 85]);
+  section.cloResults.C1.actual = 72;
+  assert.deepEqual(scores(), [72, 85]);
+  report.status = 'Draft';
+  assert.deepEqual(scores(), [null, null]);
+});
