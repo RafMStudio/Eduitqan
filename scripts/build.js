@@ -53,3 +53,23 @@ copy('templates/Course_Report_Placeholder.docx');
 for (const file of fs.readdirSync(path.join(root, 'assets/fonts'))) copy(`assets/fonts/${file}`);
 
 console.log('Built resilient deployment: dist/index.html has inline EduItqan CSS/app code; vendor + DOCX stay separate.');
+
+// A separate static workspace with no production client or session restoration.
+const demoHtml = html
+  .replace('<html lang="en">', '<html lang="en" data-demo>')
+  .replace('<head>', '<head><meta http-equiv="Content-Security-Policy" content="connect-src \'self\'">')
+  .replace(/<script>if\(!new URLSearchParams[^]*?<\/script>/, '')
+  .replace(/<script data-source="src\/backend.js">[^]*?<\/script>/, '')
+  .replace(/<script data-source="src\/seed.js">[^]*?<\/script>/,
+    () => `<script data-source="src/demo-seed.js">${escapeScript(read('src/demo-seed.js'))}</script>`)
+  .replace('<main class="main">', `<main class="main">
+    <aside class="demo-bar">
+      <span lang="en">Demo · Sample data only. Refresh to reset.</span>
+      <span lang="ar">حساب تجريبي · بيانات افتراضية تُستعاد عند تحديث الصفحة.</span>
+      <a href="/?login=1"><span lang="en">Exit demo</span><span lang="ar">إنهاء التجربة</span></a>
+    </aside>`);
+if (!demoHtml.includes('data-demo>') || !demoHtml.includes('src/demo-seed.js') ||
+    demoHtml.includes('supabase.co') || demoHtml.includes("classList.add('public-home')")) {
+  throw new Error('Isolated demo build failed');
+}
+fs.writeFileSync(path.join(dist, 'demo.html'), demoHtml);
