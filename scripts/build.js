@@ -31,7 +31,7 @@ function buildHtml() {
   return html.replace('<!DOCTYPE html>\n', `<!DOCTYPE html>\n${banner}`);
 }
 
-const html = buildHtml();
+const html = require('./browser-policy')(buildHtml());
 fs.writeFileSync(path.join(root, 'index.html'), html);
 fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(dist, { recursive: true });

@@ -28,7 +28,7 @@
       const session = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
       if (!session) return null;
       const startedAt = Number(session.client_started_at || 0);
-      if (!startedAt || Date.now() - startedAt > SESSION_MAX_AGE_MS) {
+      if (!Number.isFinite(startedAt) || startedAt <= 0 || startedAt > Date.now() + 60000 || Date.now() - startedAt > SESSION_MAX_AGE_MS) {
         sessionStorage.removeItem(SESSION_KEY);
         return null;
       }
@@ -73,18 +73,32 @@
   captureAuthRedirectSession();
 
   async function parseError(response) {
-    let payload = null;
-    try { payload = await response.json(); } catch {}
-    const message = payload?.msg || payload?.message || payload?.error_description || payload?.error || `Request failed (${response.status})`;
+    // Provider diagnostics may contain personal data or database details.
+    const message = ({
+      401: 'Please sign in again.',
+      403: 'Access denied. Check your program and role.',
+      409: 'Record conflict. Refresh and check the latest version.',
+      429: 'Too many requests. Please wait and try again.'
+    })[response.status] || 'Request failed. Check your input and try again.';
     const error = new Error(message);
     error.status = response.status;
-    error.payload = payload;
+    // Never attach provider responses to errors propagated to the interface.
     return error;
+  }
+
+  // Bound requests without replaying writes after ambiguous network failures.
+  function request(path, options, timeout = 30000) {
+    const signal = typeof AbortSignal !== 'undefined' && AbortSignal.timeout
+      ? AbortSignal.timeout(timeout) : undefined;
+    return fetch(SUPABASE_URL + path, {
+      ...options, signal, cache: 'no-store', redirect: 'error',
+      credentials: 'omit', referrerPolicy: 'no-referrer'
+    });
   }
 
   async function fetchJson(path, options={}) {
     if (testMode) throw new Error('Test workspaces use browser sample data only.');
-    const response = await fetch(`${SUPABASE_URL}${path}`, { ...options, cache: 'no-store' });
+    const response = await request(path, options);
     if (!response.ok) throw await parseError(response);
     if (response.status === 204) return null;
     const text = await response.text();
@@ -92,7 +106,16 @@
   }
 
   // Renew inside the final minute while retaining the original session start time.
+  let refreshPending;
   async function refreshSessionIfNeeded() {
+    // Concurrent dashboard queries must share a single token rotation.
+    if (!refreshPending) {
+      refreshPending = refreshOnce().finally(() => { refreshPending = null; });
+    }
+    return refreshPending;
+  }
+
+  async function refreshOnce() {
     let session = readSession();
     if (!session?.access_token) return null;
     const expiresAt = Number(session.expires_at || 0) * 1000;
@@ -102,10 +125,11 @@
       const next = await fetchJson('/auth/v1/token?grant_type=refresh_token', {
         method: 'POST', headers: jsonHeaders(), body: JSON.stringify({ refresh_token: session.refresh_token })
       });
+      if (readSession()?.refresh_token !== session.refresh_token) return null;
       writeSession({ ...next, client_started_at: session.client_started_at });
       return readSession();
     } catch {
-      discardSession();
+      if (readSession()?.refresh_token === session.refresh_token) discardSession();
       return null;
     }
   }
@@ -194,7 +218,7 @@
     if (!user?.id) return null;
     const rows = await select('profiles', `id=eq.${q(user.id)}&select=id,email,title_prefix,first_name,last_name,department,role,active,default_program_id,limit_program_access,created_at`);
     const profile = rows?.[0] || null;
-    if (!profile || normalizeEmail(profile.email) !== normalizeEmail(user.email)) {
+    if (!profile || profile.active !== true || profile.id !== user.id || normalizeEmail(profile.email) !== normalizeEmail(user.email)) {
       discardSession();
       return null;
     }
@@ -209,9 +233,9 @@
   async function invoke(name, body, responseType='json') {
     const token = await accessToken();
     if (!token) throw new Error('Your session has expired. Please sign in again.');
-    const response = await fetch(`${SUPABASE_URL}/functions/v1/${name}`, {
-      method: 'POST', headers: jsonHeaders(token), body: JSON.stringify(body || {}), cache: 'no-store'
-    });
+    const response = await request(`/functions/v1/${name}`, {
+      method: 'POST', headers: jsonHeaders(token), body: JSON.stringify(body || {})
+    }, 120000);
     if (!response.ok) throw await parseError(response);
     if (responseType === 'blob') return response.blob();
     return response.json();
@@ -219,6 +243,7 @@
 
   window.EduItqanBackend = {
     enabled: !testMode,
+    hasSession: () => Boolean(readSession()?.access_token),
     testMode,
     localTestMode,
 

@@ -292,6 +292,7 @@
   function canCreateReport() { return state.role==='Instructor' }
   function isInstructorOwner(r) {
     if (state.role!=='Instructor') return false;
+    if (r.instructorId) return r.instructorId === currentUser?.id;
     if (r.instructorEmail&&currentUser?.email) return r.instructorEmail.toLowerCase()===currentUser.email.toLowerCase();
     return r.instructor===currentUserName();
   }
@@ -650,12 +651,34 @@
     for (const [path,files] of portfolioUploadStore(g).entries()) if (!prefix||path.startsWith(prefix)) n+=files.length;
     return n;
   }
+  // Files stay opaque in memory. Only check common signatures, never execute content.
+  async function validateAttachment(file) {
+    if (file.size > 50 * 1024 ** 2) throw new Error('Maximum file size is 50 MiB.');
+    const suffix = file.name.split('.').pop().toLowerCase();
+    if (['exe','com','msi','cmd','bat','ps1','scr','vbs','js','hta','lnk'].includes(suffix))
+      throw new Error('Executable attachments are not supported.');
+    const expected = suffix === 'pdf' ? '%PDF-' :
+      ['docx','xlsx','pptx','zip'].includes(suffix) ? 'PK' : null;
+    if (expected && !(await file.slice(0, 8).text()).startsWith(expected))
+      throw new Error('File format does not match the extension.');
+  }
+
   function addPortfolioFiles(g,path,newFiles) {
     const store = portfolioUploadStore(g),current = store.get(path)||[],merged = [...current];
     for (const f of newFiles) {
       const key = `${f.name}|${f.size}|${f.lastModified}`;
       if (!merged.some(x => `${x.name}|${x.size}|${x.lastModified}`===key))merged.push(f)
     }
+    let count = 0, bytes = 0;
+    for (const folders of portfolioUploadFiles.values()) {
+      for (const [folder, files] of folders) {
+        if (folders === store && folder === path) continue;
+        for (const file of files) { count++; bytes += file.size; }
+      }
+    }
+    for (const file of merged) { count++; bytes += file.size; }
+    if (count > 300 || bytes > 200 * 1024 ** 2)
+      throw new Error('Session limit is 300 files or 200 MiB. Remove files before adding more.');
     store.set(path,merged);
   }
   function clearPortfolioFiles(g,path) { portfolioUploadStore(g).delete(path) }
@@ -1201,7 +1224,7 @@
           render();
           toast('Draft saved to Supabase. Combined arithmetic verified.');
         } catch (e) {
-          console.error(e);
+          console.warn('Workspace operation failed.');
           toast(e?.message||'Could not save the draft.');
         } finally { if (btn) {
             btn.disabled=false;
@@ -1306,10 +1329,10 @@
       btn.disabled=true;
       btn.textContent='Generating…';
       try {
-        await downloadCourseReportDocx(r);
+        await authorizedExport([r], check => downloadCourseReportDocx(r, check));
         toast('Course Report generated.');
       } catch (e) {
-        console.error(e);
+        console.warn('Workspace operation failed.');
         toast(e?.message||'Could not generate the Course Report.');
       } finally {
         btn.disabled=false;
@@ -1606,6 +1629,8 @@
   }
   async function backupAllData() {
     if (!backendEnabled) return;
+    const backupUser = currentUser;
+    const backupProgram = activeProgramId;
     const btn = $('backupAllData');
     if (btn) {
       btn.disabled=true;
@@ -1614,6 +1639,7 @@
     try {
       const body = state.role==='System Administrator'?{}:{program_id:activeProgramId};
       const blob = await Backend.invoke('export-backup-xlsx',body,'blob');
+      if (currentUser !== backupUser || activeProgramId !== backupProgram) return;
       const url = URL.createObjectURL(blob),a = document.createElement('a');
       a.href=url;
       a.download=`EduItqan_Backup_${nowDate()}.xlsx`;
@@ -1720,10 +1746,21 @@
       portfolioActiveTerms.set(g.key,b.dataset.portfolioTerm);
       render();
     }));
-    document.querySelectorAll('input[data-portfolio-upload]').forEach(input => input.addEventListener('change',() => {
+    document.querySelectorAll('input[data-portfolio-upload]').forEach(input => input.addEventListener('change',async () => {
       const g = portfolioGroupsForRole().find(x => x.key===currentPortfolioId);
       if (!g||!input.files?.length) return;
-      addPortfolioFiles(g,input.dataset.portfolioUpload,Array.from(input.files));
+      const files = Array.from(input.files);
+      const scope = activeProgramId;
+      try {
+        if (files.length > 300) throw new Error('Select at most 300 files.');
+        await Promise.all(files.map(validateAttachment));
+        if (!input.isConnected || !currentUser || activeProgramId !== scope) return;
+        addPortfolioFiles(g,input.dataset.portfolioUpload,files);
+      } catch (error) {
+        input.value = '';
+        toast(error.message);
+        return;
+      }
       render();
       toast(`${input.files.length} file${input.files.length===1?'':'s'} added to this portfolio session.`);
     }));
@@ -1743,10 +1780,10 @@
         x.textContent='Generating…'
       });
       try {
-        await downloadCoursePortfolioZip(g);
+        await authorizedExport(portfolioApprovedReports(g), check => downloadCoursePortfolioZip(g, check));
         toast('Course Portfolio downloaded. Selected files were placed into their required sections and were not saved by EduItqan.');
       } catch (e) {
-        console.error(e);
+        console.warn('Workspace operation failed.');
         toast(e?.message||'Could not generate Course Portfolio.');
       } finally {
         buttons.forEach(x => {
@@ -1757,7 +1794,9 @@
     };
     if ($('downloadPortfolioZip'))$('downloadPortfolioZip').addEventListener('click',() => runPortfolioDownload($('downloadPortfolioZip')));
     if ($('downloadPortfolioZipBottom'))$('downloadPortfolioZipBottom').addEventListener('click',() => runPortfolioDownload($('downloadPortfolioZipBottom')));
-    if ($('exportAprCsv'))$('exportAprCsv').addEventListener('click',exportAprCsv);
+    if ($('exportAprCsv'))$('exportAprCsv').addEventListener('click', () => {
+      authorizedExport(approvedReports(ploYear), exportAprCsv).catch(error => toast(error.message));
+    });
     if ($('saveSetup'))$('saveSetup').addEventListener('click',async() => {
       const current = $('spYear').value.trim();
       const years = [...new Set($('spYears').value.split(',').map(x => x.trim()).filter(Boolean))];
@@ -1842,8 +1881,14 @@
     document.body.classList.remove('no-scroll')
   }
 
+  // Quoting alone does not prevent a spreadsheet from evaluating text as a formula.
+  function csvValue(value) {
+    const text = String(value ?? '');
+    return typeof value === 'string' && /^[\s\u0000-\u001f\u200b]*[=+@\-＝＋＠－]/u.test(text)
+      ? "'" + text : text;
+  }
   function toCsv(rows) {
-    return rows.map(row => row.map(v => `"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\r\n')
+    return rows.map(row => row.map(v => `"${csvValue(v).replace(/"/g,'""')}"`).join(',')).join('\r\n')
   }
   function downloadText(name,text,type='text/plain') {
     const blob = new Blob([text],{type}),url = URL.createObjectURL(blob),a = document.createElement('a');
@@ -1854,6 +1899,41 @@
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url),1000)
   }
+  // Recheck the signed-in identity and request only IDs visible under current RLS.
+  // Keep local edits in the document, but never export a no-longer-visible record.
+  let exportPending = false;
+  async function authorizedExport(reports, generate) {
+    if (exportPending) throw new Error('An export is already in progress.');
+    exportPending = true;
+    const user = currentUser;
+    const program = activeProgramId;
+    const denied = 'Export access changed. Refresh and sign in again.';
+    try {
+      const profile = await Backend.profile();
+      if (!user || !program || profile?.active !== true || profile.id !== user.id ||
+          dbRoleToUi(profile.role) !== user.role) throw new Error(denied);
+      const scope = encodeURIComponent(program);
+      const programs = await Backend.select('academic_programs', `select=id&id=eq.${scope}`);
+      if (!programs.some(p => p.id === program)) throw new Error(denied);
+      for (let start = 0; start < reports.length; start += 50) {
+        const batch = reports.slice(start, start + 50);
+        const ids = batch.map(r => encodeURIComponent(r.id)).join(',');
+        const rows = await Backend.select('course_reports',
+          `select=id,status&program_id=eq.${scope}&id=in.(${ids})`);
+        const allowed = new Map(rows.map(row => [row.id, row.status]));
+        if (batch.some(r => !allowed.has(r.id) || allowed.get(r.id) !== r.status ||
+            (r.programId && r.programId !== program))) throw new Error(denied);
+      }
+      const checkScope = () => {
+        if (currentUser !== user || activeProgramId !== program) throw new Error(denied);
+      };
+      checkScope();
+      await generate(checkScope);
+    } finally {
+      exportPending = false;
+    }
+  }
+
   function exportAprCsv() {
     const rows = ploRollups(ploYear,'Annual');
     downloadText(`APR_${safeFileName(ploYear)}.csv`,toCsv([['Program',state.program.name],['Academic Year',ploYear],['Approved Reports',approvedReports(ploYear,'Annual').length],[],['PLO','Target','S1','S2','Summer','Annual','Sources'],...rows.map(p => [p.code,p.target,...TERMS.map(t => {
@@ -1929,7 +2009,7 @@
     return window.JSZip;
   }
 
-  async function downloadCoursePortfolioZip(g) {
+  async function downloadCoursePortfolioZip(g, checkScope) {
     const approved = portfolioApprovedReports(g);
     const zip = new (zipApi())();
     const courseBase = ensureRequiredPortfolioTree(zip,g);
@@ -1955,6 +2035,7 @@
     }
     const root = safeFileName(`${g.courseCode}_${g.academicYear}_Course_Portfolio`);
     const blob = await zip.generateAsync({type:'blob',mimeType:'application/zip',compression:'DEFLATE',compressionOptions:{level:6}}),url = URL.createObjectURL(blob),a = document.createElement('a');
+    try { checkScope(); } catch (error) { URL.revokeObjectURL(url); throw error; }
     a.href=url;
     a.download=`${root}.zip`;
     document.body.appendChild(a);
@@ -2025,10 +2106,17 @@
 
   async function getTemplateBuffer() {
     if (!templateBufferPromise) {
-      templateBufferPromise = fetch(COURSE_REPORT_TEMPLATE_URL, { cache: 'no-store' })
+      templateBufferPromise = fetch(COURSE_REPORT_TEMPLATE_URL, { cache: 'no-store', redirect: 'error', credentials: 'omit', signal: globalThis.AbortSignal?.timeout?.(30000) })
         .then((response) => {
         if (!response.ok) throw new Error(`Course Report template request failed (${response.status}).`);
         return response.arrayBuffer();
+      }).then(async buffer => {
+        // Verify the packaged template before opening the document archive.
+        const digest = await crypto.subtle.digest('SHA-256', buffer);
+        const hash = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+        if (hash !== '41a36f54c0cda0a5f7292cd584a1c1504fcb36804336233e06b9ec5ee17e9050')
+          throw new Error('Template integrity check failed.');
+        return buffer;
       })
         .catch ((error) => {
         templateBufferPromise = null;
@@ -2096,9 +2184,14 @@
   async function generateCourseReportBytes(r) {
     const tpl = await getTemplateBuffer(),zip = await zipApi().loadAsync(tpl),xml = await zip.file('word/document.xml').async('string'),filled = fillDocumentXml(xml,reportContext(r),r.location||'main');
     zip.file('word/document.xml',filled);
+    const metadata = zip.file('docProps/core.xml');
+    if (metadata) {
+      const xml = await metadata.async('string');
+      zip.file('docProps/core.xml', xml.replace(/<(dc:creator|cp:lastModifiedBy)\b[^>]*>[^<]*<\/\1>/g, ''));
+    }
     return await zip.generateAsync({type:'uint8array',compression:'DEFLATE'})
   }
-  async function downloadCourseReportDocx(r) {
+  async function downloadCourseReportDocx(r, checkScope) {
     ensureSectionModel(r);
     if (r.sectionMode==='all') {
       enforceCombinedIntegrity(r);
@@ -2109,6 +2202,7 @@
         zip.file(safeFileName(`${r.courseCode}_${r.semester}_${r.academicYear}_${sectionLabel(key)}_Course_Report`)+'.docx',bytes,{binary:true});
       }
       const blob = await zip.generateAsync({type:'blob',mimeType:'application/zip'}),url = URL.createObjectURL(blob),a = document.createElement('a');
+      try { checkScope(); } catch (error) { URL.revokeObjectURL(url); throw error; }
       a.href=url;
       a.download=safeFileName(`${r.courseCode}_${r.semester}_${r.academicYear}_All_Section_Course_Reports`)+'.zip';
       document.body.appendChild(a);
@@ -2118,6 +2212,7 @@
       return;
     }
     const v = reportVariant(r,effectiveSectionKey(r)),bytes = await generateCourseReportBytes(v),blob = new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),url = URL.createObjectURL(blob),a = document.createElement('a');
+    try { checkScope(); } catch (error) { URL.revokeObjectURL(url); throw error; }
     a.href=url;
     a.download=safeFileName(`${r.courseCode}_${r.semester}_${r.academicYear}_${sectionLabel(effectiveSectionKey(r))}_Course_Report`)+'.docx';
     document.body.appendChild(a);
@@ -2133,6 +2228,8 @@
     el.className=`auth-status ${type}`.trim();
   }
   function showLoginStep() {
+    $('loginCode').value = '';
+    $('otpEmailLabel').textContent = '';
     $('authEmailStep')?.classList.remove('hidden');
     $('authCodeStep')?.classList.add('hidden');
     setAuthStatus('');
@@ -2153,7 +2250,7 @@
       const rows = await Backend.select('project_keepalive','select=id,pinged_at,source&order=pinged_at.desc&limit=1');
       keepaliveStatus=rows?.[0]||null;
     } catch (e) {
-      console.warn('Could not load project keepalive status',e);
+      console.warn('Could not load project keepalive status');
       keepaliveStatus={error:true};
     }
   }
@@ -2235,7 +2332,7 @@
     base.reports=(reportRows||[]).map(reportFromDb);
     if (currentUser.role==='Head of Department') {
       try {
-        const auditRows = await Backend.select('audit_log',`details->>program_id=eq.${pid}&select=*&order=created_at.desc&limit=50`);
+        const auditRows = await Backend.select('audit_log',`details->>program_id=eq.${pid}&select=action,entity_type,entity_id,created_at&order=created_at.desc&limit=50`);
         base.audit=(auditRows||[]).map(a => ({
           icon:'•',
           title:a.action,
@@ -2252,7 +2349,16 @@
 
   async function switchActiveProgram(programId) {
     if (!backendEnabled||!accessibleProgramIds.includes(programId)||programId===activeProgramId) return;
+    if (exportPending) {
+      toast('Please finish the current export before switching programs.');
+      return;
+    }
     const previousProgramId = activeProgramId;
+    hideDrawer();
+    hideModal();
+    // Course codes and academic years can repeat across different programs.
+    portfolioUploadFiles.clear();
+    portfolioActiveTerms.clear();
     activeProgramId=programId;
     currentReportId=null;
     currentPortfolioId=null;
@@ -2289,6 +2395,17 @@
     syncChrome();
     render();
     window.__EDUITQAN_READY__=true;
+    // Browser timers can pause in the background. Recheck on return and on history restore.
+    const checkSession = () => {
+      if (currentUser && !Backend.hasSession()) {
+        $('appShell').classList.add('hidden');
+        portfolioUploadFiles.clear();
+        location.replace('/?login=1');
+      }
+    };
+    window.addEventListener('pageshow', checkSession);
+    document.addEventListener('visibilitychange', checkSession);
+    window.setInterval(checkSession, 60000);
   }
   async function sendOtp() {
     const email = normalizeLoginEmail($('loginUser')?.value);
@@ -2297,6 +2414,7 @@
       return;
     }
     const btn = $('signInBtn');
+    if (btn.disabled) return;
     btn.disabled=true;
     btn.textContent='Sending code…';
     setAuthStatus('');
@@ -2329,12 +2447,14 @@
       return;
     }
     const btn = $('verifyOtpBtn');
+    if (btn.disabled) return;
     btn.disabled=true;
     btn.textContent='Verifying…';
     try {
       const verified = await Backend.verifyOtp(requestedEmail,code);
       const authUser = await Backend.currentAuthUser();
       if (!authUser?.id||normalizeLoginEmail(authUser.email)!==requestedEmail||verified?.user?.id!==authUser.id) throw new Error('Verified identity mismatch.');
+      $('loginCode').value = '';
       const p = await Backend.profile();
       if (!p||p.active===false||p.id!==authUser.id||normalizeLoginEmail(p.email)!==requestedEmail) throw new Error('This account is not authorized for EduItqan.');
       sessionStorage.removeItem('eduitqan_pending_email');
@@ -2369,13 +2489,18 @@
     portfolioActiveTerms.clear();
     hideDrawer();
     hideModal();
-    await Backend.signOut();
-    currentUser=null;
-    userDirectory=[];
     $('appShell')?.classList.add('hidden');
-    $('authScreen')?.classList.remove('hidden');
-    showLoginStep();
-    if ($('loginUser'))$('loginUser').value='';
+    sessionStorage.removeItem('eduitqan_pending_email');
+    $('loginCode').value = '';
+    $('otpEmailLabel').textContent = '';
+    currentUser = null;
+    try { await Backend.signOut(); }
+    finally {
+      Backend.discardSession();
+      // Discard rendered reports, event handlers and cached in-memory data together.
+      location.replace('/?login=1');
+    }
+
   }
   async function initAuth() {
     $('signOutBtn')?.addEventListener('click',signOut);
@@ -2434,7 +2559,7 @@
         }
         Backend.discardSession?.();
       } catch (e) {
-        console.warn('Session restore failed',e);
+        console.warn('Session restore failed');
         Backend.discardSession?.();
       }
       sessionStorage.removeItem('eduitqan_pending_email');

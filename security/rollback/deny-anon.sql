@@ -1,0 +1,17 @@
+SET LOCAL lock_timeout = '2s';
+DROP POLICY IF EXISTS eduitqan_deny_anon ON public.academic_programs;
+DROP POLICY IF EXISTS eduitqan_deny_anon ON public.annual_program_reports;
+DROP POLICY IF EXISTS eduitqan_deny_anon ON public.course_reports;
+DROP POLICY IF EXISTS eduitqan_deny_anon ON public.courses;
+DROP POLICY IF EXISTS eduitqan_deny_anon ON public.operational_plans;
+DROP POLICY IF EXISTS eduitqan_deny_anon ON public.plos;
+DROP POLICY IF EXISTS eduitqan_deny_anon ON public.program_memberships;
+DROP POLICY IF EXISTS eduitqan_deny_anon ON public.program_settings;
+DROP POLICY IF EXISTS eduitqan_deny_anon ON public.profiles;
+DROP POLICY IF EXISTS eduitqan_deny_anon ON public.audit_log;
+DROP POLICY IF EXISTS eduitqan_deny_anon ON public.course_report_history;
+DROP POLICY IF EXISTS eduitqan_deny_anon ON public.kpi_years;
+DROP POLICY IF EXISTS eduitqan_deny_anon ON public.kpi_priorities;
+DROP POLICY IF EXISTS eduitqan_deny_anon ON public.kpi_actions;
+DROP POLICY IF EXISTS eduitqan_deny_anon ON public.kpi_definitions;
+DROP POLICY IF EXISTS eduitqan_deny_anon ON public.project_keepalive;
