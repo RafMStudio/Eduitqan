@@ -191,12 +191,18 @@
     }
   }
 
+  // Context only: the database independently verifies the signed-in administrator.
+  let workspaceRole = '';
+  function setWorkspaceRole(role) {
+    workspaceRole = ['HOD','Coordinator','Instructor','APU','VDAA'].includes(role) ? role : '';
+  }
+
   async function db(path, options={}) {
     const token = await accessToken();
     if (!token) throw new Error('Your session has expired. Please sign in again.');
     return fetchJson(`/rest/v1/${path}`, {
       ...options,
-      headers: jsonHeaders(token, options.headers || {}),
+      headers: jsonHeaders(token, {...(workspaceRole ? {'X-Client-Info': 'eduitqan-workspace/'+workspaceRole} : {}), ...(options.headers || {})}),
     });
   }
 
@@ -250,7 +256,7 @@
     adminEmail, adminOnly,
     url: SUPABASE_URL,
     requestOtp, verifyOtp, signOut, discardSession, currentAuthUser, profile,
-    select, insert, patch, rpc, invoke, accessToken,
+    select, insert, patch, rpc, invoke, accessToken, setWorkspaceRole,
     session: readSession,
   };
 })();

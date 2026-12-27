@@ -113,7 +113,28 @@
   let membershipDirectory = [];
   let accessibleProgramIds = [];
 
+  // Keep the real authenticated identity separate from the selected workspace role.
+  // The bootstrap admin already has global database privileges; never impersonate another user.
+  let authenticatedUser = null;
   let currentUser = null;
+  const WORKSPACE_ROLE_KEY = 'eduitqan_admin_workspace_role';
+  function canSwitchWorkspaceRole(actor) {
+    return backendEnabled && actor?.active === true && actor.role === 'System Administrator'
+      && normalizeLoginEmail(actor.email) === Backend.adminEmail;
+  }
+  function selectedWorkspaceRole(actor, requested) {
+    const role = canonicalUiRole(requested);
+    return canSwitchWorkspaceRole(actor) && Object.hasOwn(ROLE_CONFIG, role) ? role : actor?.role||'';
+  }
+  function isAdminRoleMode() {
+    return canSwitchWorkspaceRole(authenticatedUser) && currentUser?.role !== authenticatedUser.role;
+  }
+  function workspaceReportScope(user) {
+    if (user.role === 'Instructor') return '&instructor_id=eq.'+encodeURIComponent(user.id);
+    if (user.role === 'Coordinator') return '&status=neq.Draft';
+    if (user.role === 'Head of Department') return '&status=eq.Approved';
+    return '';
+  }
   let userDirectory = [];
   let keepaliveStatus = null;
   const SESSION_KEY = 'eduitqan_session_v100';
@@ -304,6 +325,7 @@
     const all = state.reports||[];
     if (state.role==='Instructor') return all.filter(isInstructorOwner);
     if (state.role==='Head of Department') return all.filter(r => r.status==='Approved');
+    if (state.role==='Coordinator') return all.filter(r => r.status!=='Draft');
     if (state.role==='System Administrator') return [];
     return all;
   }
@@ -388,6 +410,12 @@
     if ($('roleContext')) $('roleContext').innerHTML=`<span>Workspace</span><b>${esc(cfg.label)}</b>`;
     const setupButton = document.querySelector('[data-view=setup]');
     if (setupButton)setupButton.childNodes[setupButton.childNodes.length-1].textContent=state.role==='System Administrator'?' Academic Programs':' Program Settings';
+    const roleWrap = $('workspaceRoleWrap'), roleSelect = $('workspaceRoleSelect');
+    if (roleWrap && roleSelect) {
+      roleWrap.classList.toggle('hidden', !canSwitchWorkspaceRole(authenticatedUser));
+      roleSelect.value = state.role;
+      roleWrap.classList.toggle('acting-role', isAdminRoleMode());
+    }
     const programWrap = $('workspaceProgramWrap'),programSelect = $('workspaceProgramSelect');
     if (programWrap&&programSelect) {
       const programs = programDirectory.filter(p => accessibleProgramIds.includes(p.id)&&p.status==='Open');
@@ -401,6 +429,7 @@
     if ($('currentUserName'))$('currentUserName').textContent=currentUserName();
     if ($('currentUserRole'))$('currentUserRole').textContent=state.role;
     document.body.dataset.role = state.role || '';
+    document.body.classList.toggle('admin-role-switcher',canSwitchWorkspaceRole(authenticatedUser));
     if ($('quickAdd')) {
       $('quickAdd').style.display=canCreateReport()?'inline-flex':'none';
       $('quickAdd').textContent='+ New report';
@@ -1911,7 +1940,10 @@
     try {
       const profile = await Backend.profile();
       if (!user || !program || profile?.active !== true || profile.id !== user.id ||
-          dbRoleToUi(profile.role) !== user.role) throw new Error(denied);
+          dbRoleToUi(profile.role) !== authenticatedUser?.role ||
+          authenticatedUser.id !== user.id ||
+          (user.role !== authenticatedUser.role && (!canSwitchWorkspaceRole(authenticatedUser) ||
+            normalizeLoginEmail(profile.email)!==Backend.adminEmail))) throw new Error(denied);
       const scope = encodeURIComponent(program);
       const programs = await Backend.select('academic_programs', `select=id&id=eq.${scope}`);
       if (!programs.some(p => p.id === program)) throw new Error(denied);
@@ -2284,6 +2316,12 @@
       accessibleProgramIds=programDirectory.map(p => p.id).filter(Boolean);
       if (!accessibleProgramIds.length) throw new Error('No academic programs are available for supervision.');
       if (!activeProgramId||!accessibleProgramIds.includes(activeProgramId))activeProgramId=programDirectory.find(p => p.status==='Open')?.id||accessibleProgramIds[0];
+    } else if (isAdminRoleMode()) {
+      // Academic-role workspaces can use any open program, without creating or changing memberships.
+      membershipDirectory=[];
+      accessibleProgramIds=programDirectory.filter(p => p.status==='Open').map(p => p.id);
+      if (!accessibleProgramIds.length) throw new Error('No open academic programs are available.');
+      if (!accessibleProgramIds.includes(activeProgramId))activeProgramId=accessibleProgramIds[0];
     } else {
       const memberships = await Backend.select('program_memberships',`user_id=eq.${encodeURIComponent(currentUser.id)}&active=eq.true&select=program_id,role`);
       membershipDirectory=memberships||[];
@@ -2299,12 +2337,13 @@
     base.program={...base.program,academicYear:''};
     backendProgramSettingsId=null;
     const pid = encodeURIComponent(activeProgramId);
+    if (isAdminRoleMode()) currentUser={...currentUser,department:programDirectory.find(p => p.id===activeProgramId)?.department||''};
     const [programRows,settingsRows,ploRows,operationalRows,reportRows,kpiDefinitions,kpiYears,kpiPriorities,kpiActions] = await Promise.all([
       Backend.select('academic_programs',`id=eq.${pid}&select=*`),
       Backend.select('program_settings',`program_id=eq.${pid}&is_active=eq.true&select=*&order=updated_at.desc&limit=1`),
       Backend.select('plos',`program_id=eq.${pid}&active=eq.true&select=*&order=code.asc`),
       Backend.select('operational_plans',`program_id=eq.${pid}&select=*&order=updated_at.desc&limit=1`),
-      Backend.select('course_reports',`program_id=eq.${pid}&select=*&order=updated_at.desc`),
+      Backend.select('course_reports',`program_id=eq.${pid}&select=*&order=updated_at.desc${workspaceReportScope(currentUser)}`),
       ...['kpi_definitions','kpi_years','kpi_priorities','kpi_actions'].map(table => Backend.select(table,`program_id=eq.${pid}&select=*`))
     ]);
     const pg = programRows?.[0];
@@ -2353,7 +2392,7 @@
       toast('Please finish the current export before switching programs.');
       return;
     }
-    const previousProgramId = activeProgramId;
+    const previousProgramId = activeProgramId, previousUser=currentUser;
     hideDrawer();
     hideModal();
     // Course codes and academic years can repeat across different programs.
@@ -2365,10 +2404,14 @@
     activePlo=null;
     try {
       await hydrateSharedState();
+      userDirectory=[];
+      await loadUsers();
       render();
       toast(`Switched to ${state.program.name}.`);
     } catch (e) {
       activeProgramId=previousProgramId;
+      currentUser=previousUser;
+      syncRoleUI();
       toast(e?.message||'Could not switch academic program.');
     }
   }
@@ -2378,11 +2421,25 @@
     if (!role) throw new Error('Your EduItqan account has an unsupported role. Contact the System Administrator.');
     if (role==='System Administrator'&&(!backendEnabled||normalizeLoginEmail(user.email)!==Backend.adminEmail)) throw new Error('System Administrator requires verified login as '+Backend.adminEmail+'.');
     if (Backend?.adminOnly&&role!=='System Administrator') throw new Error('This account is not the System Administrator.');
-    currentUser={...user,role};
+    authenticatedUser=Object.freeze({...user,role});
+    const requestedRole = sessionStorage.getItem(WORKSPACE_ROLE_KEY);
+    const workspaceRole = selectedWorkspaceRole(authenticatedUser,requestedRole);
+    currentUser={...authenticatedUser,role:workspaceRole};
+    Backend.setWorkspaceRole(isAdminRoleMode()?uiRoleToDb(workspaceRole):'');
     state.role=role;
-    await hydrateSharedState();
-    // Never let stale seed/browser state replace the authenticated Supabase role.
-    state.role=role;
+    try {
+      await hydrateSharedState();
+    } catch (e) {
+      if (!isAdminRoleMode()) throw e;
+      // Always leave the administrator a way back if an academic workspace cannot load.
+      sessionStorage.removeItem(WORKSPACE_ROLE_KEY);
+      currentUser={...authenticatedUser};
+      Backend.setWorkspaceRole('');
+      await hydrateSharedState();
+      toast(e?.message||'Could not open the selected workspace.');
+    }
+    // Never let stale seed/browser state replace the verified account's allowed workspace role.
+    state.role=currentUser.role;
     if (['Head of Department','System Administrator'].includes(state.role))await loadUsers();
     if (state.role==='System Administrator')await loadKeepaliveStatus();
     supervisorFilters={department:'',program:'',year:ploYear,term:'Annual',status:'',view:'all'};
@@ -2417,6 +2474,7 @@
     if (btn.disabled) return;
     btn.disabled=true;
     btn.textContent='Sending code…';
+    sessionStorage.removeItem(WORKSPACE_ROLE_KEY);
     setAuthStatus('');
     try {
       await Backend.requestOtp(email);
@@ -2482,7 +2540,28 @@
       btn.textContent='Verify & sign in';
     }
   }
+  function switchWorkspaceRole(requestedRole) {
+    const role = selectedWorkspaceRole(authenticatedUser,requestedRole);
+    const select = $('workspaceRoleSelect');
+    if (select) select.value=state.role;
+    if (!canSwitchWorkspaceRole(authenticatedUser) || !Backend.hasSession() || role===state.role) return;
+    if (exportPending) { toast('Please finish the current export before switching roles.'); return; }
+    // Reload to discard cached role data, event handlers, and temporary portfolio files.
+    // Authentication remains the existing verified admin session.
+    if (!$('drawer').classList.contains('hidden') || !$('modal').classList.contains('hidden')) {
+      toast('Close the open report or dialog before switching roles.');
+      return;
+    }
+    if (portfolioUploadFiles.size && !window.confirm('Switching roles clears temporary portfolio files. Continue?')) return;
+    if (role===authenticatedUser.role) sessionStorage.removeItem(WORKSPACE_ROLE_KEY);
+    else sessionStorage.setItem(WORKSPACE_ROLE_KEY,role);
+    location.reload();
+  }
+
   async function signOut() {
+    sessionStorage.removeItem(WORKSPACE_ROLE_KEY);
+    authenticatedUser=null;
+    Backend.setWorkspaceRole('');
     supervisorData=null;
     supervisorError='';
     portfolioUploadFiles.clear();
@@ -2511,6 +2590,7 @@
       location.assign(location.pathname);
     });
     $('workspaceProgramSelect')?.addEventListener('change',e => switchActiveProgram(e.target.value));
+    $('workspaceRoleSelect')?.addEventListener('change',e => switchWorkspaceRole(e.target.value));
     if (backendEnabled) {
       $('authTestPanel')?.classList.add('hidden');
       $('authProductionNote')?.classList.remove('hidden');

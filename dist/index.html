@@ -9,7 +9,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="referrer" content="no-referrer"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; script-src 'self' 'sha256-AuuCk6KR9b2++ChuKFjwcLs1CoJ21awtzt0Ie8GfjMc=' 'sha256-EKbY3s0R4cw3E4x4fVfDBdPDqjymXLzuVmSk1QW3zSY=' 'sha256-7jzh7mjOv0cP1fJnpPAp0hGwWYubhyWhAZ9IR2QeJ/M=' 'sha256-9ZVsYyziePVWn3EsmR2hhZi0yrTW2diivc2f3VraGHY=' 'sha256-LY1Mx+zatciHDAXKZ7Yj5icvf8hSsg7Oy+y8bvuKdsY=' 'sha256-vnM3GhyR16ATZUWR93gctBQt6kO5ZZYFlXSvmBkt+ig=' 'sha256-Jm60KTnS1RNYESKQ/ceSeMKEGbu2jecjRUWA63GqTMI=' 'sha256-1koAoKVIMcYpXFSmmSdy0rLw7hKmXY+kYBYiNLmjeNs=' 'sha256-C6SOjXwdD9HwCU2JzSeEZveOZql6DtqtR0M2acGfAdM='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://bzqtgcopnnscvacynybl.supabase.co"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; script-src 'self' 'sha256-AuuCk6KR9b2++ChuKFjwcLs1CoJ21awtzt0Ie8GfjMc=' 'sha256-EKbY3s0R4cw3E4x4fVfDBdPDqjymXLzuVmSk1QW3zSY=' 'sha256-7jzh7mjOv0cP1fJnpPAp0hGwWYubhyWhAZ9IR2QeJ/M=' 'sha256-NzekKx0a+reeilP90bPABuEXY9we46thaNrO35dESa8=' 'sha256-hmaC3Mr6brs+JjelVMyoiIVIuCLhvWb4ecT3uVQpcSI=' 'sha256-vnM3GhyR16ATZUWR93gctBQt6kO5ZZYFlXSvmBkt+ig=' 'sha256-Jm60KTnS1RNYESKQ/ceSeMKEGbu2jecjRUWA63GqTMI=' 'sha256-1koAoKVIMcYpXFSmmSdy0rLw7hKmXY+kYBYiNLmjeNs=' 'sha256-P1GIrEUcYgb6iLqNWF9aLG8J3c56PSz8OZs7/SYPWEo='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://bzqtgcopnnscvacynybl.supabase.co"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <meta content="EduItqan منصة لإدارة الجودة الأكاديمية: مخرجات التعلم ومؤشرات الأداء والتقارير وخطط التحسين في مكان واحد." name="description"/>
 <meta content="noindex,nofollow" name="robots"/>
@@ -621,6 +621,23 @@ body{background:var(--paper);color:var(--text);font-size:14px;line-height:1.55;f
 @media(max-width:900px){.supervisor-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.supervisor-filters{grid-template-columns:minmax(0,1fr)}}
 
+/* A visible reminder that the verified administrator is working in another role. */
+#workspaceRoleWrap.acting-role{border-color:#b7791f;background:#fff7df;color:#805700}
+#workspaceRoleSelect:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media(max-width:820px){#workspaceRoleWrap select{max-width:105px}}
+
+@media(max-width:1050px){
+  .admin-role-switcher .topbar .breadcrumb{display:none}
+  .admin-role-switcher .topbar .top-actions{width:100%;justify-content:flex-end;gap:6px}
+  .admin-role-switcher .topbar .user-chip>div:last-child{display:none}
+}
+@media(max-width:480px){
+  .admin-role-switcher .topbar{height:auto;min-height:62px;padding-block:8px}
+  .admin-role-switcher .topbar .top-actions{flex-wrap:wrap}
+  .admin-role-switcher .topbar .role-switch{padding:5px}
+  .admin-role-switcher .topbar .role-switch select{max-width:145px}
+}
+
 </style><style id="eduitqan-home-styles">#publicHome{display:none}.public-home #publicHome{display:block}.public-home #authScreen,.public-home #appShell,.public-home #entranceSplash{display:none!important}.public-home body{background:#F8F4ED;color:#1F404B;overflow:auto}.public-home{scroll-behavior:smooth;scroll-padding-top:30px}
 #publicHome{font-family:'Readex Pro',Arial,sans-serif;line-height:1.8;text-align:right;--home-green:#5F8373;--home-ink:#1F404B;--home-lime:#E2EAE5}#publicHome a{text-decoration:none;color:inherit}#publicHome h1,#publicHome h2,#publicHome h3,#publicHome p{margin:0}#publicHome a:focus-visible{outline:3px solid #1F404B;outline-offset:6px}#publicHome .home-wrap{width:min(1180px,calc(100% - 64px));margin-inline:auto}.home-nav{display:flex;align-items:center;justify-content:space-between;padding-block:30px;border-bottom:1px solid #E8E1D5;gap:24px}.home-brand{display:flex;align-items:center;gap:12px;font-size:25px;font-weight:700;line-height:1.3}.home-brand-icon{display:grid;place-items:center;background:#1F404B;color:#F8F4ED;border-radius:15px;width:46px;height:46px;font-size:28px}.home-brand-caption{display:block;font-weight:400;font-size:9px;letter-spacing:.9px;margin-top:5px}.home-nav nav{display:flex;align-items:center;gap:32px;font-size:13px}.home-login{border:1px solid #D6CDBE;border-radius:40px;padding:10px 22px}.home-login span{margin-inline-start:18px}.home-hero{display:grid;grid-template-columns:1.1fr 1fr;gap:70px;align-items:center;padding-block:90px 100px}.home-eyebrow{font-size:12px;font-weight:400;letter-spacing:.2px;color:#5F8373;margin-bottom:22px!important}.home-eyebrow>span{display:inline-block;width:7px;height:7px;border-radius:50%;background:#8EAB9D;margin-inline-end:7px}#publicHome h1{font-size:clamp(35px,4.15vw,56px);font-weight:400;line-height:1.45;letter-spacing:-1.5px}#publicHome h1 em{font-style:normal;color:var(--home-green)}.home-lead{font-size:15px;line-height:2.05;color:#6B7A7D;max-width:490px;margin-top:25px!important}.home-actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px}.home-button{display:inline-flex;align-items:center;justify-content:center;gap:24px;padding:14px 23px;border-radius:8px;font-size:13px;font-weight:400;transition:transform .2s,background .2s}.home-button:hover{transform:translateY(-2px)}#publicHome .home-primary{background:#1F404B;color:white}#publicHome .home-secondary{border:1px solid #D6CDBE}.home-small{font-size:10px;color:#6B7A7D;margin-top:20px!important}.home-preview{position:relative;background:white;border:1px solid #E8E1D5;border-radius:20px;padding:26px;box-shadow:0 28px 70px #15303A14;transform:rotate(-2deg)}.home-preview-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;border-bottom:1px solid #EFE9DF;padding-bottom:18px}.home-preview-top i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#8EAB9D;margin-inline-end:6px}.home-demo{font-size:9px;background:#EFE9DF;padding:3px 10px;border-radius:20px;color:#6B7A7D}.home-preview-heading{display:flex;justify-content:space-between;align-items:center;margin-top:26px}.home-preview-heading p{font-size:11px;color:#6B7A7D}.home-preview-heading h2{font-size:23px;font-weight:400;line-height:1.6;margin-top:7px!important}.home-orbit{display:grid;place-items:center;border:1px solid #E8E1D5;border-radius:50%;width:64px;height:64px;font-size:28px;color:#5F8373}.home-chart{height:180px;margin:20px 0 40px;display:flex;align-items:flex-end;justify-content:space-evenly;position:relative;direction:ltr;border-bottom:1px solid #E8E1D5}.home-chart-grid{position:absolute;inset:0;background:repeating-linear-gradient(to top,transparent 0,transparent 44px,#EFE9DF 44px,#EFE9DF 45px)}.home-bar{height:var(--bar);width:23%;background:#C9D8CF;border-radius:7px 7px 0 0;position:relative}.home-bar:nth-last-child(2){background:#5F8373}.home-bar.target{background:#E2EAE5;border:1px dashed #8EAB9D}.home-bar span{position:absolute;top:calc(100% + 8px);right:-10px;left:-10px;text-align:center;font-size:10px;color:#6B7A7D;white-space:nowrap}.home-preview-note{display:flex;align-items:center;gap:12px;background:#FBF8F2;border-radius:9px;padding:15px}.home-check{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#E2EAE5;color:#5F8373}.home-preview-note strong{font-size:12px;font-weight:400}.home-preview-note p{font-size:9px;color:#6B7A7D;margin-top:3px!important}.home-float{position:absolute;bottom:-22px;left:-28px;background:#1F404B;color:white;display:flex;gap:13px;align-items:center;padding:15px 20px;border-radius:10px;box-shadow:0 8px 24px #1F404B22;transform:rotate(2deg)}.home-float>span{font-size:29px;color:#C9D8CF}.home-float strong{font-size:12px;font-weight:400}.home-float small{display:block;font-size:9px;color:#D6CDBE}.home-value{border-block:1px solid #E8E1D5;background:#EFE9DF}.home-value>.home-wrap{display:flex;align-items:center;justify-content:space-around;padding-block:25px;font-size:14px}.home-value span{color:#8EAB9D;font-size:16px}.home-features{padding-block:90px}.home-section-heading{max-width:650px}#publicHome .home-section-heading h2,#publicHome .home-accreditation h2{font-size:34px;font-weight:400;line-height:1.6;letter-spacing:-.7px}.home-section-heading>p:last-child{font-size:14px;color:#6B7A7D;margin-top:16px!important;max-width:550px}.home-feature-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:45px;border-block:1px solid #E8E1D5}.home-feature-grid article{padding:30px 24px;border-inline-end:1px solid #E8E1D5}.home-feature-grid article:first-child{padding-inline-start:0}.home-feature-grid article:last-child{border:0}.home-feature-number{font-size:11px;color:#8EAB9D}.home-feature-grid h3{font-size:17px;font-weight:400;line-height:1.8;margin-top:23px!important}.home-feature-grid p{font-size:12px;color:#6B7A7D;margin-top:14px!important;line-height:2;min-height:78px}.home-feature-tag{display:inline-block;font-size:9px;color:#5F8373;margin-top:24px;background:#E2EAE5;padding:4px 9px;border-radius:4px}.home-accreditation{display:grid;grid-template-columns:1fr 1fr;gap:80px;padding-block:0 90px}.home-accreditation>div>p:last-child{font-size:14px;line-height:2;color:#6B7A7D;margin-top:15px!important}.home-accreditation-list>div{display:flex;gap:22px;align-items:center;padding:21px 0;border-bottom:1px solid #E8E1D5}.home-accreditation-list>div>span{min-width:62px;font-size:19px;color:#5F8373}.home-accreditation-list p{font-size:13px;line-height:1.8}.home-accreditation-list small{display:block;font-size:10px;line-height:1.9;color:#6B7A7D;margin-top:18px}.home-contact{background:#1F404B;color:#EFE9DF;text-align:center;padding-block:65px}.home-contact .home-eyebrow{color:#8EAB9D}#publicHome .home-contact h2{font-size:38px;font-weight:400;line-height:1.6}.home-contact .home-wrap>p:not(.home-eyebrow){font-size:13px;color:#D6CDBE;margin-top:18px!important}#publicHome .home-contact .home-primary{background:#E2EAE5;color:#1F404B;margin-top:28px}.home-email{display:flex;flex-direction:column;align-items:center;gap:5px}.home-email small{font-size:9px;opacity:.7}.home-footer{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-block:30px}.home-footer .home-brand{font-size:21px}.home-footer p,.home-footer>a:last-child{font-size:10px;color:#6B7A7D}.home-skip{position:absolute;top:-100px;right:20px;z-index:999;background:#fff;padding:12px}.home-skip:focus{top:10px}
 @media(max-width:950px){.home-hero{gap:40px}.home-feature-grid{grid-template-columns:repeat(2,1fr)}.home-feature-grid article:first-child{padding-inline-start:24px}.home-feature-grid article:nth-child(2){border-inline-end:0}.home-feature-grid article:nth-child(-n+2){border-bottom:1px solid #E8E1D5}.home-accreditation{gap:35px}.home-preview{padding:20px}}
@@ -772,6 +789,7 @@ body{background:var(--paper);color:var(--text);font-size:14px;line-height:1.55;f
 <div class="top-actions">
 <button class="lang-toggle" data-lang-toggle="" type="button" aria-label="Switch language">العربية</button>
 <span class="role-context" id="roleContext"><span>Workspace</span><b>Loading</b></span>
+<div class="role-switch hidden" id="workspaceRoleWrap"><span>Acting as</span><select id="workspaceRoleSelect" aria-label="Switch workspace role" title="Actions use your administrator account and live program data."><option value="System Administrator">System Administrator</option><option value="Head of Department">Head of Department</option><option value="Coordinator">Coordinator</option><option value="Instructor">Instructor</option><option value="APU">APU</option><option value="VDAA">VDAA</option></select></div>
 <div class="role-switch hidden" id="workspaceProgramWrap"><span>Program</span><select id="workspaceProgramSelect" aria-label="Academic program"></select></div>
 <button class="btn btn-ghost" id="quickAdd" type="button">＋ New</button>
 <div class="user-chip"><div class="avatar" id="avatarLabel" title="Current user">A</div><div><strong id="currentUserName">User</strong><span id="currentUserRole">Role</span></div></div>
@@ -1577,12 +1595,18 @@ window.EDUITQAN_SEED = {
     }
   }
 
+  // Context only: the database independently verifies the signed-in administrator.
+  let workspaceRole = '';
+  function setWorkspaceRole(role) {
+    workspaceRole = ['HOD','Coordinator','Instructor','APU','VDAA'].includes(role) ? role : '';
+  }
+
   async function db(path, options={}) {
     const token = await accessToken();
     if (!token) throw new Error('Your session has expired. Please sign in again.');
     return fetchJson(`/rest/v1/${path}`, {
       ...options,
-      headers: jsonHeaders(token, options.headers || {}),
+      headers: jsonHeaders(token, {...(workspaceRole ? {'X-Client-Info': 'eduitqan-workspace/'+workspaceRole} : {}), ...(options.headers || {})}),
     });
   }
 
@@ -1636,7 +1660,7 @@ window.EDUITQAN_SEED = {
     adminEmail, adminOnly,
     url: SUPABASE_URL,
     requestOtp, verifyOtp, signOut, discardSession, currentAuthUser, profile,
-    select, insert, patch, rpc, invoke, accessToken,
+    select, insert, patch, rpc, invoke, accessToken, setWorkspaceRole,
     session: readSession,
   };
 })();
@@ -1654,6 +1678,13 @@ window.EDUITQAN_SEED = {
 window.EDUITQAN_AR = {
   title: 'EduItqan — جودة البرامج الأكاديمية',
   phrases: {
+    'Acting as': 'العمل بصفة',
+    'Actions use your administrator account and live program data.': 'تُنفَّذ الإجراءات باستخدام حساب المسؤول وبيانات البرنامج الفعلية.',
+    'Switch workspace role': 'تبديل دور مساحة العمل',
+    'Please finish the current export before switching roles.': 'انتظر اكتمال التصدير قبل تغيير الدور.',
+    'Close the open report or dialog before switching roles.': 'أغلق التقرير أو النافذة المفتوحة قبل تغيير الدور.',
+    'No open academic programs are available.': 'لا توجد برامج أكاديمية مفتوحة.',
+    'Could not open the selected workspace.': 'تعذّر فتح مساحة العمل المختارة.',
     'Maximum file size is 50 MiB.': 'الحد الأقصى لحجم الملف ٥٠ ميبيبايت.',
     'Executable attachments are not supported.': 'لا يمكن إرفاق الملفات التنفيذية.',
     'File format does not match the extension.': 'صيغة الملف لا تطابق امتداده.',
@@ -3123,7 +3154,28 @@ window.EDUITQAN_AR = {
   let membershipDirectory = [];
   let accessibleProgramIds = [];
 
+  // Keep the real authenticated identity separate from the selected workspace role.
+  // The bootstrap admin already has global database privileges; never impersonate another user.
+  let authenticatedUser = null;
   let currentUser = null;
+  const WORKSPACE_ROLE_KEY = 'eduitqan_admin_workspace_role';
+  function canSwitchWorkspaceRole(actor) {
+    return backendEnabled && actor?.active === true && actor.role === 'System Administrator'
+      && normalizeLoginEmail(actor.email) === Backend.adminEmail;
+  }
+  function selectedWorkspaceRole(actor, requested) {
+    const role = canonicalUiRole(requested);
+    return canSwitchWorkspaceRole(actor) && Object.hasOwn(ROLE_CONFIG, role) ? role : actor?.role||'';
+  }
+  function isAdminRoleMode() {
+    return canSwitchWorkspaceRole(authenticatedUser) && currentUser?.role !== authenticatedUser.role;
+  }
+  function workspaceReportScope(user) {
+    if (user.role === 'Instructor') return '&instructor_id=eq.'+encodeURIComponent(user.id);
+    if (user.role === 'Coordinator') return '&status=neq.Draft';
+    if (user.role === 'Head of Department') return '&status=eq.Approved';
+    return '';
+  }
   let userDirectory = [];
   let keepaliveStatus = null;
   const SESSION_KEY = 'eduitqan_session_v100';
@@ -3314,6 +3366,7 @@ window.EDUITQAN_AR = {
     const all = state.reports||[];
     if (state.role==='Instructor') return all.filter(isInstructorOwner);
     if (state.role==='Head of Department') return all.filter(r => r.status==='Approved');
+    if (state.role==='Coordinator') return all.filter(r => r.status!=='Draft');
     if (state.role==='System Administrator') return [];
     return all;
   }
@@ -3398,6 +3451,12 @@ window.EDUITQAN_AR = {
     if ($('roleContext')) $('roleContext').innerHTML=`<span>Workspace</span><b>${esc(cfg.label)}</b>`;
     const setupButton = document.querySelector('[data-view=setup]');
     if (setupButton)setupButton.childNodes[setupButton.childNodes.length-1].textContent=state.role==='System Administrator'?' Academic Programs':' Program Settings';
+    const roleWrap = $('workspaceRoleWrap'), roleSelect = $('workspaceRoleSelect');
+    if (roleWrap && roleSelect) {
+      roleWrap.classList.toggle('hidden', !canSwitchWorkspaceRole(authenticatedUser));
+      roleSelect.value = state.role;
+      roleWrap.classList.toggle('acting-role', isAdminRoleMode());
+    }
     const programWrap = $('workspaceProgramWrap'),programSelect = $('workspaceProgramSelect');
     if (programWrap&&programSelect) {
       const programs = programDirectory.filter(p => accessibleProgramIds.includes(p.id)&&p.status==='Open');
@@ -3411,6 +3470,7 @@ window.EDUITQAN_AR = {
     if ($('currentUserName'))$('currentUserName').textContent=currentUserName();
     if ($('currentUserRole'))$('currentUserRole').textContent=state.role;
     document.body.dataset.role = state.role || '';
+    document.body.classList.toggle('admin-role-switcher',canSwitchWorkspaceRole(authenticatedUser));
     if ($('quickAdd')) {
       $('quickAdd').style.display=canCreateReport()?'inline-flex':'none';
       $('quickAdd').textContent='+ New report';
@@ -4921,7 +4981,10 @@ window.EDUITQAN_AR = {
     try {
       const profile = await Backend.profile();
       if (!user || !program || profile?.active !== true || profile.id !== user.id ||
-          dbRoleToUi(profile.role) !== user.role) throw new Error(denied);
+          dbRoleToUi(profile.role) !== authenticatedUser?.role ||
+          authenticatedUser.id !== user.id ||
+          (user.role !== authenticatedUser.role && (!canSwitchWorkspaceRole(authenticatedUser) ||
+            normalizeLoginEmail(profile.email)!==Backend.adminEmail))) throw new Error(denied);
       const scope = encodeURIComponent(program);
       const programs = await Backend.select('academic_programs', `select=id&id=eq.${scope}`);
       if (!programs.some(p => p.id === program)) throw new Error(denied);
@@ -5294,6 +5357,12 @@ window.EDUITQAN_AR = {
       accessibleProgramIds=programDirectory.map(p => p.id).filter(Boolean);
       if (!accessibleProgramIds.length) throw new Error('No academic programs are available for supervision.');
       if (!activeProgramId||!accessibleProgramIds.includes(activeProgramId))activeProgramId=programDirectory.find(p => p.status==='Open')?.id||accessibleProgramIds[0];
+    } else if (isAdminRoleMode()) {
+      // Academic-role workspaces can use any open program, without creating or changing memberships.
+      membershipDirectory=[];
+      accessibleProgramIds=programDirectory.filter(p => p.status==='Open').map(p => p.id);
+      if (!accessibleProgramIds.length) throw new Error('No open academic programs are available.');
+      if (!accessibleProgramIds.includes(activeProgramId))activeProgramId=accessibleProgramIds[0];
     } else {
       const memberships = await Backend.select('program_memberships',`user_id=eq.${encodeURIComponent(currentUser.id)}&active=eq.true&select=program_id,role`);
       membershipDirectory=memberships||[];
@@ -5309,12 +5378,13 @@ window.EDUITQAN_AR = {
     base.program={...base.program,academicYear:''};
     backendProgramSettingsId=null;
     const pid = encodeURIComponent(activeProgramId);
+    if (isAdminRoleMode()) currentUser={...currentUser,department:programDirectory.find(p => p.id===activeProgramId)?.department||''};
     const [programRows,settingsRows,ploRows,operationalRows,reportRows,kpiDefinitions,kpiYears,kpiPriorities,kpiActions] = await Promise.all([
       Backend.select('academic_programs',`id=eq.${pid}&select=*`),
       Backend.select('program_settings',`program_id=eq.${pid}&is_active=eq.true&select=*&order=updated_at.desc&limit=1`),
       Backend.select('plos',`program_id=eq.${pid}&active=eq.true&select=*&order=code.asc`),
       Backend.select('operational_plans',`program_id=eq.${pid}&select=*&order=updated_at.desc&limit=1`),
-      Backend.select('course_reports',`program_id=eq.${pid}&select=*&order=updated_at.desc`),
+      Backend.select('course_reports',`program_id=eq.${pid}&select=*&order=updated_at.desc${workspaceReportScope(currentUser)}`),
       ...['kpi_definitions','kpi_years','kpi_priorities','kpi_actions'].map(table => Backend.select(table,`program_id=eq.${pid}&select=*`))
     ]);
     const pg = programRows?.[0];
@@ -5363,7 +5433,7 @@ window.EDUITQAN_AR = {
       toast('Please finish the current export before switching programs.');
       return;
     }
-    const previousProgramId = activeProgramId;
+    const previousProgramId = activeProgramId, previousUser=currentUser;
     hideDrawer();
     hideModal();
     // Course codes and academic years can repeat across different programs.
@@ -5375,10 +5445,14 @@ window.EDUITQAN_AR = {
     activePlo=null;
     try {
       await hydrateSharedState();
+      userDirectory=[];
+      await loadUsers();
       render();
       toast(`Switched to ${state.program.name}.`);
     } catch (e) {
       activeProgramId=previousProgramId;
+      currentUser=previousUser;
+      syncRoleUI();
       toast(e?.message||'Could not switch academic program.');
     }
   }
@@ -5388,11 +5462,25 @@ window.EDUITQAN_AR = {
     if (!role) throw new Error('Your EduItqan account has an unsupported role. Contact the System Administrator.');
     if (role==='System Administrator'&&(!backendEnabled||normalizeLoginEmail(user.email)!==Backend.adminEmail)) throw new Error('System Administrator requires verified login as '+Backend.adminEmail+'.');
     if (Backend?.adminOnly&&role!=='System Administrator') throw new Error('This account is not the System Administrator.');
-    currentUser={...user,role};
+    authenticatedUser=Object.freeze({...user,role});
+    const requestedRole = sessionStorage.getItem(WORKSPACE_ROLE_KEY);
+    const workspaceRole = selectedWorkspaceRole(authenticatedUser,requestedRole);
+    currentUser={...authenticatedUser,role:workspaceRole};
+    Backend.setWorkspaceRole(isAdminRoleMode()?uiRoleToDb(workspaceRole):'');
     state.role=role;
-    await hydrateSharedState();
-    // Never let stale seed/browser state replace the authenticated Supabase role.
-    state.role=role;
+    try {
+      await hydrateSharedState();
+    } catch (e) {
+      if (!isAdminRoleMode()) throw e;
+      // Always leave the administrator a way back if an academic workspace cannot load.
+      sessionStorage.removeItem(WORKSPACE_ROLE_KEY);
+      currentUser={...authenticatedUser};
+      Backend.setWorkspaceRole('');
+      await hydrateSharedState();
+      toast(e?.message||'Could not open the selected workspace.');
+    }
+    // Never let stale seed/browser state replace the verified account's allowed workspace role.
+    state.role=currentUser.role;
     if (['Head of Department','System Administrator'].includes(state.role))await loadUsers();
     if (state.role==='System Administrator')await loadKeepaliveStatus();
     supervisorFilters={department:'',program:'',year:ploYear,term:'Annual',status:'',view:'all'};
@@ -5427,6 +5515,7 @@ window.EDUITQAN_AR = {
     if (btn.disabled) return;
     btn.disabled=true;
     btn.textContent='Sending code…';
+    sessionStorage.removeItem(WORKSPACE_ROLE_KEY);
     setAuthStatus('');
     try {
       await Backend.requestOtp(email);
@@ -5492,7 +5581,28 @@ window.EDUITQAN_AR = {
       btn.textContent='Verify & sign in';
     }
   }
+  function switchWorkspaceRole(requestedRole) {
+    const role = selectedWorkspaceRole(authenticatedUser,requestedRole);
+    const select = $('workspaceRoleSelect');
+    if (select) select.value=state.role;
+    if (!canSwitchWorkspaceRole(authenticatedUser) || !Backend.hasSession() || role===state.role) return;
+    if (exportPending) { toast('Please finish the current export before switching roles.'); return; }
+    // Reload to discard cached role data, event handlers, and temporary portfolio files.
+    // Authentication remains the existing verified admin session.
+    if (!$('drawer').classList.contains('hidden') || !$('modal').classList.contains('hidden')) {
+      toast('Close the open report or dialog before switching roles.');
+      return;
+    }
+    if (portfolioUploadFiles.size && !window.confirm('Switching roles clears temporary portfolio files. Continue?')) return;
+    if (role===authenticatedUser.role) sessionStorage.removeItem(WORKSPACE_ROLE_KEY);
+    else sessionStorage.setItem(WORKSPACE_ROLE_KEY,role);
+    location.reload();
+  }
+
   async function signOut() {
+    sessionStorage.removeItem(WORKSPACE_ROLE_KEY);
+    authenticatedUser=null;
+    Backend.setWorkspaceRole('');
     supervisorData=null;
     supervisorError='';
     portfolioUploadFiles.clear();
@@ -5521,6 +5631,7 @@ window.EDUITQAN_AR = {
       location.assign(location.pathname);
     });
     $('workspaceProgramSelect')?.addEventListener('change',e => switchActiveProgram(e.target.value));
+    $('workspaceRoleSelect')?.addEventListener('change',e => switchWorkspaceRole(e.target.value));
     if (backendEnabled) {
       $('authTestPanel')?.classList.add('hidden');
       $('authProductionNote')?.classList.remove('hidden');

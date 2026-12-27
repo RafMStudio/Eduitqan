@@ -8,6 +8,13 @@
 window.EDUITQAN_AR = {
   title: 'EduItqan — جودة البرامج الأكاديمية',
   phrases: {
+    'Acting as': 'العمل بصفة',
+    'Actions use your administrator account and live program data.': 'تُنفَّذ الإجراءات باستخدام حساب المسؤول وبيانات البرنامج الفعلية.',
+    'Switch workspace role': 'تبديل دور مساحة العمل',
+    'Please finish the current export before switching roles.': 'انتظر اكتمال التصدير قبل تغيير الدور.',
+    'Close the open report or dialog before switching roles.': 'أغلق التقرير أو النافذة المفتوحة قبل تغيير الدور.',
+    'No open academic programs are available.': 'لا توجد برامج أكاديمية مفتوحة.',
+    'Could not open the selected workspace.': 'تعذّر فتح مساحة العمل المختارة.',
     'Maximum file size is 50 MiB.': 'الحد الأقصى لحجم الملف ٥٠ ميبيبايت.',
     'Executable attachments are not supported.': 'لا يمكن إرفاق الملفات التنفيذية.',
     'File format does not match the extension.': 'صيغة الملف لا تطابق امتداده.',

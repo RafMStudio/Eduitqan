@@ -48,6 +48,8 @@ test('source branding is consistent',()=>{
 function workspace(){
   const context = {
     currentUser: { id: 'faculty-a', role: 'Instructor' },
+    authenticatedUser: { id: 'faculty-a', role: 'Instructor' },
+    canSwitchWorkspaceRole: () => false,
     activeProgramId: 'program-a',
     dbRoleToUi: role => role,
     portfolioUploadFiles: new Map(),
@@ -195,4 +197,26 @@ test('Published report template matches the pinned bytes and opens as a Word arc
   assert.ok(archive.file('word/document.xml'));
   const copy=await archive.generateAsync({type:'nodebuffer'});
   assert.ok((await Zip.loadAsync(copy)).file('word/document.xml'));
+});
+
+test('Only the verified active bootstrap administrator can select a different workspace role',()=>{
+  const context={backendEnabled:true, Backend:{adminEmail:'admin@example.invalid'},
+    ROLE_CONFIG:Object.fromEntries(['System Administrator','Head of Department','Coordinator','Instructor','APU','VDAA'].map(r=>[r,{}])),
+    normalizeLoginEmail:v=>String(v||'').toLowerCase().trim()};
+  vm.createContext(context);
+  for(const name of ['canonicalUiRole','canSwitchWorkspaceRole','selectedWorkspaceRole','workspaceReportScope']){
+    const start=app.indexOf('  function '+name+'(');
+    assert.ok(start>=0);
+    vm.runInContext(app.slice(start,app.indexOf('\n  }',start)+4),context);
+  }
+  const admin={id:'admin-id',email:'admin@example.invalid',active:true,role:'System Administrator'};
+  for(const role of Object.keys(context.ROLE_CONFIG))assert.equal(context.selectedWorkspaceRole(admin,role),role);
+  for(const actor of [{...admin,active:false},{...admin,email:'other@example.org'},{...admin,role:'Instructor'}]){
+    assert.equal(context.selectedWorkspaceRole(actor,'Coordinator'),actor.role);
+  }
+  assert.equal(context.selectedWorkspaceRole(admin,'__proto__'),'System Administrator');
+  assert.equal(context.workspaceReportScope({...admin,role:'Instructor'}),'&instructor_id=eq.admin-id');
+  assert.equal(context.workspaceReportScope({...admin,role:'Coordinator'}),'&status=neq.Draft');
+  assert.equal(context.workspaceReportScope({...admin,role:'Head of Department'}),'&status=eq.Approved');
+  assert.equal(context.workspaceReportScope({...admin,role:'APU'}),'');
 });
